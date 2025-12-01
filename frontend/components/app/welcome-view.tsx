@@ -1,6 +1,7 @@
 import { Button } from '@/components/livekit/button';
+import { useState } from 'react';
 
-function WelcomeImage() {
+function ImprovBattleIcon() {
   return (
     <svg
       width="64"
@@ -11,49 +12,117 @@ function WelcomeImage() {
       className="text-fg0 mb-4 size-16"
     >
       <path
-        d="M15 24V40C15 40.7957 14.6839 41.5587 14.1213 42.1213C13.5587 42.6839 12.7956 43 12 43C11.2044 43 10.4413 42.6839 9.87868 42.1213C9.31607 41.5587 9 40.7957 9 40V24C9 23.2044 9.31607 22.4413 9.87868 21.8787C10.4413 21.3161 11.2044 21 12 21C12.7956 21 13.5587 21.3161 14.1213 21.8787C14.6839 22.4413 15 23.2044 15 24ZM22 5C21.2044 5 20.4413 5.31607 19.8787 5.87868C19.3161 6.44129 19 7.20435 19 8V56C19 56.7957 19.3161 57.5587 19.8787 58.1213C20.4413 58.6839 21.2044 59 22 59C22.7956 59 23.5587 58.6839 24.1213 58.1213C24.6839 57.5587 25 56.7957 25 56V8C25 7.20435 24.6839 6.44129 24.1213 5.87868C23.5587 5.31607 22.7956 5 22 5ZM32 13C31.2044 13 30.4413 13.3161 29.8787 13.8787C29.3161 14.4413 29 15.2044 29 16V48C29 48.7957 29.3161 49.5587 29.8787 50.1213C30.4413 50.6839 31.2044 51 32 51C32.7956 51 33.5587 50.6839 34.1213 50.1213C34.6839 49.5587 35 48.7957 35 48V16C35 15.2044 34.6839 14.4413 34.1213 13.8787C33.5587 13.3161 32.7956 13 32 13ZM42 21C41.2043 21 40.4413 21.3161 39.8787 21.8787C39.3161 22.4413 39 23.2044 39 24V40C39 40.7957 39.3161 41.5587 39.8787 42.1213C40.4413 42.6839 41.2043 43 42 43C42.7957 43 43.5587 42.6839 44.1213 42.1213C44.6839 41.5587 45 40.7957 45 40V24C45 23.2044 44.6839 22.4413 44.1213 21.8787C43.5587 21.3161 42.7957 21 42 21ZM52 17C51.2043 17 50.4413 17.3161 49.8787 17.8787C49.3161 18.4413 49 19.2044 49 20V44C49 44.7957 49.3161 45.5587 49.8787 46.1213C50.4413 46.6839 51.2043 47 52 47C52.7957 47 53.5587 46.6839 54.1213 46.1213C54.6839 45.5587 55 44.7957 55 44V20C55 19.2044 54.6839 18.4413 54.1213 17.8787C53.5587 17.3161 52.7957 17 52 17Z"
+        d="M32 8L28 18H18L26 24L22 34L32 28L42 34L38 24L46 18H36L32 8Z"
         fill="currentColor"
+        opacity="0.8"
+      />
+      <path
+        d="M15 40C15 40 20 38 22 42C24 46 20 48 20 48M44 40C44 40 39 38 37 42C35 46 39 48 39 48"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M24 50C24 50 28 54 32 54C36 54 40 50 40 50"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
       />
     </svg>
   );
 }
 
 interface WelcomeViewProps {
-  startButtonText: string;
   onStartCall: () => void;
 }
 
 export const WelcomeView = ({
-  startButtonText,
   onStartCall,
   ref,
 }: React.ComponentProps<'div'> & WelcomeViewProps) => {
+  const [playerName, setPlayerName] = useState('');
+  const [showNameInput, setShowNameInput] = useState(false);
+
+  const handleStart = () => {
+    if (showNameInput && !playerName.trim()) {
+      return; // Don't start without a name if input is shown
+    }
+    onStartCall();
+  };
+
+  const toggleNameInput = () => {
+    setShowNameInput(!showNameInput);
+  };
+
   return (
     <div ref={ref}>
-      <section className="bg-background flex flex-col items-center justify-center text-center">
-        <WelcomeImage />
+      <section className="bg-background flex flex-col items-center justify-center text-center px-4">
+        <ImprovBattleIcon />
+
+        <h1 className="text-foreground text-3xl font-bold mb-2">
+          Improv Battle
+        </h1>
 
         <p className="text-foreground max-w-prose pt-1 leading-6 font-medium">
-          Chat live with your voice AI agent
+          Think fast. Act faster. Face the improv challenge!
         </p>
 
-        <Button variant="primary" size="lg" onClick={onStartCall} className="mt-6 w-64 font-mono">
-          {startButtonText}
-        </Button>
+        <p className="text-muted-foreground max-w-md pt-3 text-sm leading-5">
+          Your AI host will throw wild scenarios at you. Your job? Improvise on the spot 
+          and entertain. Be creative, be bold, be ridiculous!
+        </p>
+
+        <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-md">
+          {showNameInput && (
+            <input
+              type="text"
+              placeholder="Your contestant name"
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && playerName.trim()) {
+                  handleStart();
+                }
+              }}
+              className="w-64 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-center font-mono"
+              autoFocus
+            />
+          )}
+
+          <Button 
+            variant="primary" 
+            size="lg" 
+            onClick={handleStart} 
+            className="w-64 font-mono"
+            disabled={showNameInput && !playerName.trim()}
+          >
+            Start Improv Battle
+          </Button>
+
+          {!showNameInput && (
+            <button
+              onClick={toggleNameInput}
+              className="text-muted-foreground text-sm underline hover:text-foreground transition-colors"
+            >
+              Enter your name (optional)
+            </button>
+          )}
+        </div>
+
+        <div className="mt-8 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 max-w-md">
+          <h3 className="font-semibold text-sm mb-2">How it works:</h3>
+          <ol className="text-left text-sm space-y-1 text-muted-foreground">
+            <li>🎭 The host gives you a wild scenario</li>
+            <li>🎤 You improvise your way through it</li>
+            <li>🎬 The host reacts and judges your performance</li>
+            <li>🔄 Repeat for multiple rounds!</li>
+          </ol>
+        </div>
       </section>
 
-      <div className="fixed bottom-5 left-0 flex w-full items-center justify-center">
-        <p className="text-muted-foreground max-w-prose pt-1 text-xs leading-5 font-normal text-pretty md:text-sm">
-          Need help getting set up? Check out the{' '}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://docs.livekit.io/agents/start/voice-ai/"
-            className="underline"
-          >
-            Voice AI quickstart
-          </a>
-          .
+      <div className="fixed bottom-5 left-0 flex w-full items-center justify-center px-4">
+        <p className="text-muted-foreground max-w-prose pt-1 text-xs leading-5 font-normal text-pretty md:text-sm text-center">
+          Pro tip: Commit fully to your character. The more ridiculous, the better! 🎪
         </p>
       </div>
     </div>
